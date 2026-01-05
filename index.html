@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kalpli Mini Oyun 💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#ffd6e8;
+overflow:hidden;
+text-align:center;
+}
+.screen{display:none;padding:20px}
+.active{display:block}
+
+button{
+padding:14px 28px;
+border:none;
+border-radius:30px;
+background:#ff4f9a;
+color:white;
+font-size:18px;
+margin:10px;
+}
+
+/* Kalpler */
+.heart{
+position:absolute;
+color:#ff8acb;
+font-size:18px;
+animation:float 10s linear infinite;
+opacity:.6;
+}
+@keyframes float{
+from{top:100vh}
+to{top:-10vh}
+}
+
+/* Oyun 1 */
+#area1{
+width:100%;
+height:60vh;
+background:#fff0f7;
+border-radius:20px;
+position:relative;
+overflow:hidden;
+}
+#penguin{
+position:absolute;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:48px;
+}
+.fall{
+position:absolute;
+top:-30px;
+font-size:26px;
+color:#b56cff;
+}
+#bar{
+width:200px;height:16px;
+border:2px solid #ff4f9a;
+margin:10px auto;
+border-radius:10px;
+overflow:hidden;
+}
+#fill{height:100%;width:0%;background:#b56cff}
+
+/* Oyun 2 */
+#box{
+width:260px;height:260px;
+background:white;
+margin:10px auto;
+border-radius:20px;
+position:relative;
+}
+.peng{
+position:absolute;
+font-size:36px;
+cursor:pointer;
+}
+
+/* Oyun 3 */
+#paint{
+width:300px;height:300px;
+margin:10px auto;
+display:grid;
+grid-template-columns:repeat(10,1fr);
+}
+.pixel{border:1px solid #eee}
+.color{
+width:30px;height:30px;
+border-radius:50%;
+display:inline-block;
+margin:5px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Kalpler -->
+<script>
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="💗";
+h.style.left=Math.random()*100+"vw";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),10000);
+},400);
+</script>
+
+<!-- EKRAN 1 -->
+<div id="s1" class="screen active">
+<button onclick="go('s2')">Hazırsan başlıyorum</button>
+</div>
+
+<!-- EKRAN 2 -->
+<div id="s2" class="screen">
+<p>Minik oyunlara hazır mısın?</p>
+<button onclick="startGame1()">Hazırım</button>
+</div>
+
+<!-- OYUN 1 -->
+<div id="g1" class="screen">
+<h3>Kalpleri Topla 💜</h3>
+<div id="area1">
+<div id="penguin">🐧</div>
+</div>
+<div id="bar"><div id="fill"></div></div>
+</div>
+
+<!-- GEÇİŞ -->
+<div id="s3" class="screen">
+<p>Aferim 💗 Şimdi ikinci oyun</p>
+<button onclick="startGame2()">Başla</button>
+</div>
+
+<!-- OYUN 2 -->
+<div id="g2" class="screen">
+<p>Süre: <span id="t2">40</span> | Hak: <span id="l2">30</span></p>
+<div id="box"></div>
+</div>
+
+<!-- GEÇİŞ -->
+<div id="s4" class="screen">
+<p>Son oyun 💗 Boyama zamanı</p>
+<button onclick="startGame3()">Başla</button>
+</div>
+
+<!-- OYUN 3 -->
+<div id="g3" class="screen">
+<p>Kalan süre: <span id="t3">60</span></p>
+<div>
+<span class="color" style="background:red" onclick="setColor('red')"></span>
+<span class="color" style="background:pink" onclick="setColor('pink')"></span>
+<span class="color" style="background:purple" onclick="setColor('purple')"></span>
+<span class="color" style="background:blue" onclick="setColor('blue')"></span>
+</div>
+<div id="paint"></div>
+<button onclick="finish()">Bitirdim</button>
+</div>
+
+<!-- FİNAL -->
+<div id="final" class="screen">
+<p>
+Ne olursa olsun…<br>
+Kalbim hep sende 💗
+</p>
+</div>
+
+<script>
+function go(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* OYUN 1 */
+let count=0;
+function startGame1(){
+go("g1");
+count=0;
+fill.style.width="0%";
+let spawn=setInterval(()=>{
+let h=document.createElement("div");
+h.className="fall";
+h.innerHTML="💜";
+h.style.left=Math.random()*90+"%";
+area1.appendChild(h);
+let y=0;
+let fall=setInterval(()=>{
+y+=4;h.style.top=y+"px";
+let hb=h.getBoundingClientRect();
+let pb=penguin.getBoundingClientRect();
+if(hb.bottom>pb.top&&hb.left<pb.right&&hb.right>pb.left){
+count++;
+fill.style.width=(count/15*100)+"%";
+h.remove();clearInterval(fall);
+if(count>=15){
+clearInterval(spawn);
+setTimeout(()=>go("s3"),600);
+}
+}
+if(y>area1.offsetHeight){h.remove();clearInterval(fall);}
+},30);
+},700);
+}
+
+/* OYUN 2 */
+let time2,life2;
+function startGame2(){
+go("g2");
+box.innerHTML="";
+time2=40;life2=30;
+t2.textContent=time2;l2.textContent=life2;
+let timer=setInterval(()=>{
+time2--;t2.textContent=time2;
+if(time2<=0){clearAll();}
+},1000);
+let spawn=setInterval(()=>{
+let p=document.createElement("div");
+p.className="peng";
+p.innerHTML="🐧";
+p.style.left=Math.random()*220+"px";
+p.style.top=Math.random()*220+"px";
+p.onclick=()=>{p.remove();};
+box.appendChild(p);
+setTimeout(()=>{
+if(box.contains(p)){
+life2--;l2.textContent=life2;p.remove();
+}
+},700);
+},600);
+function clearAll(){
+clearInterval(timer);clearInterval(spawn);
+go("s4");
+}
+}
+
+/* OYUN 3 */
+let color="pink",ptimer;
+function setColor(c){color=c;}
+function startGame3(){
+go("g3");
+paint.innerHTML="";
+for(let i=0;i<100;i++){
+let px=document.createElement("div");
+px.className="pixel";
+px.onclick=()=>px.style.background=color;
+paint.appendChild(px);
+}
+let t=60;t3.textContent=t;
+ptimer=setInterval(()=>{
+t--;t3.textContent=t;
+if(t<=0)finish();
+},1000);
+}
+function finish(){
+clearInterval(ptimer);
+go("final");
+}
+</script>
+
+</body>
+</html>
